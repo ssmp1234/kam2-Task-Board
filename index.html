@@ -61,6 +61,7 @@ h1{margin:0;font:800 clamp(24px,3.4vw,36px)/1.05 var(--fd);letter-spacing:-.01em
 .cday.sel{box-shadow:inset 0 0 0 2px #C00000}
 .cnum{font-size:12px;line-height:20px;width:20px;height:20px;text-align:center;border-radius:50%;color:#000;margin:0 auto 1px 2px}
 .cday.sun .cnum{color:#C00000}.cday.sat .cnum{color:#1f5fbf}
+.chd{display:flex;align-items:center;gap:3px;min-width:0}.chd .cnum{margin:0 0 1px 2px;flex:none}.aws{font-size:11px;font-weight:700;color:#000;white-space:nowrap}
 .cday.tod .cnum{background:#C00000;color:#fff;font-weight:700}
 .cev{display:block;width:100%;border:0;border-radius:4px;padding:1px 4px;background:#eef1f6;color:#000;font:inherit;font-size:11px;line-height:16px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .cev:hover{background:#e2e6ee}
@@ -494,6 +495,7 @@ function fillFilters(){
 let calM=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})(),calSel=null;
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const DOW=['일','월','화','수','목','금','토'];
+const AWS0=Date.UTC(2026,11,11);function awsTag(d){if(d.getDay()!==5)return '';const n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-AWS0)/864e5),r=((n%14)+14)%14;return r===0?'<span class="aws">AWS A</span>':r===7?'<span class="aws">AWS B</span>':''}
 function renderCal(){const el=$('#cal');if(!el)return;
   const fp=$('#fPart').value,done=doneSet(),t=today(),tk=ymd(t),y=calM.getFullYear(),m=calM.getMonth();
   const mine=cards.filter(c=>pk(c)===fp&&(c.title||c.who||c.desc||c.due));
@@ -503,7 +505,7 @@ function renderCal(){const el=$('#cal');if(!el)return;
   const start=new Date(y,m,1-new Date(y,m,1).getDay());
   let cells='';for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=ymd(d),ev=byDay.get(k)||[],mts=[];
     if(i===35&&d.getMonth()!==m)break;
-    cells+=`<div class="cday${d.getMonth()!==m?' out':''}${d.getDay()===0?' sun':''}${d.getDay()===6?' sat':''}${k===tk?' tod':''}" data-d="${k}" role="gridcell" aria-label="${d.getMonth()+1}월 ${d.getDate()}일, 업무 ${ev.length}건"><span class="cnum">${d.getDate()}</span>${mts.map(mt=>`<button type="button" class="cev mt" data-mt="${esc(mt.id)}" title="${esc(mt.name)}${mt.time?' '+mt.time:''}${mt.who?' · '+esc(mt.who):''}">${esc(mt.name)}</button>`).join('')}${ev.map(c=>`<button type="button" class="cev ${cls(c)}" data-id="${esc(c.id)}" title="${esc(c.title||'구분 없음')}${c.who?' · '+esc(c.who):''}">${esc(c.title||'구분 없음')}</button>`).join('')}</div>`}
+    cells+=`<div class="cday${d.getMonth()!==m?' out':''}${d.getDay()===0?' sun':''}${d.getDay()===6?' sat':''}${k===tk?' tod':''}" data-d="${k}" role="gridcell" aria-label="${d.getMonth()+1}월 ${d.getDate()}일, 업무 ${ev.length}건"><div class="chd"><span class="cnum">${d.getDate()}</span>${awsTag(d)}</div>${mts.map(mt=>`<button type="button" class="cev mt" data-mt="${esc(mt.id)}" title="${esc(mt.name)}${mt.time?' '+mt.time:''}${mt.who?' · '+esc(mt.who):''}">${esc(mt.name)}</button>`).join('')}${ev.map(c=>`<button type="button" class="cev ${cls(c)}" data-id="${esc(c.id)}" title="${esc(c.title||'구분 없음')}${c.who?' · '+esc(c.who):''}">${esc(c.title||'구분 없음')}</button>`).join('')}</div>`}
   el.innerHTML=`<div class="chead"><h3>${y}년 ${m+1}월</h3><button type="button" data-cm="-1" aria-label="이전 달">‹</button><button type="button" data-cm="1" aria-label="다음 달">›</button></div>
 <div class="cgrid" role="grid">${DOW.map(w=>`<div class="cdow" role="columnheader">${w}</div>`).join('')}${cells}</div></div>`;
 }
