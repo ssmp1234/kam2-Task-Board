@@ -206,7 +206,7 @@ dialog::backdrop{background:rgba(5,9,26,.7)}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 .lt{width:100%;border-collapse:collapse;font-size:15px;min-width:760px;table-layout:fixed}
 .lt th{text-align:left;font-size:13px;font-weight:700;color:#000;background:#f7f8fb;padding:8px 10px;border-bottom:1px solid var(--line)}
-.lt th:nth-child(1){width:44px}.lt th:nth-child(2){width:21.48%}.lt th:nth-child(3){width:14.2%}.lt th:nth-child(4){width:142px}.lt th:nth-child(5){width:100px}
+.lt th:nth-child(1){width:44px}.lt th:nth-child(2){width:21.48%}.lt th:nth-child(3){width:14.2%}.lt th:nth-child(4){width:156px}.lt th:nth-child(5){width:100px}
 .lt th.sk,.lt td.sk{text-align:center;vertical-align:middle;padding:0}.lt .sk input{width:18px;height:18px;margin:0;accent-color:#C00000;cursor:pointer;vertical-align:middle}.lt tr.sel td{background:#fff5f5}
 .delsel{margin-left:auto;min-height:40px;padding:0 16px;border:1px solid #C00000;border-radius:10px;background:#fff;color:#C00000;font-size:15px;font-weight:700}.delsel:hover:not(:disabled){background:#fff5f5}.delsel:disabled{border-color:var(--bd);color:#b5bac4;cursor:default}.delsel+.addtop{margin-left:0}.delsel:focus-visible{outline:3px solid #C00000;outline-offset:2px}
 @media(max-width:760px){.lt td.sk{display:flex;justify-content:flex-start;padding:4px 6px}}
@@ -220,6 +220,10 @@ dialog::backdrop{background:rgba(5,9,26,.7)}
 .lt td>select{font-weight:700;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;padding:8px 18px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235b6386' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;cursor:pointer}
 .lt input.late{color:var(--hot);font-weight:700}
 .lt td>input[data-f=title],.lt td>input[data-f=who]{font-weight:700}
+.lt td>select.repsel{font-weight:400;color:#000}
+.lt .dcell{display:flex;align-items:stretch}.lt .dcell input{flex:1;min-width:0;width:auto;min-height:40px;border:1px solid transparent;border-radius:8px;background:transparent;padding:8px 2px;color:#000;text-align:center;font-size:15px!important}.lt .dcell input:hover{border-color:var(--line)}.lt .dcell input:focus{border-color:var(--acc);background:#fff;outline:0}.lt .dcell input.late{color:#C00000;font-weight:700}
+.lt .dcell select.repmini{flex:none;width:18px;min-height:40px;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235b6386' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat center;-webkit-appearance:none;appearance:none;color:transparent;cursor:pointer;padding:0}.lt .dcell select.repmini option{color:#000}
+.lt tr.fin select.repsel,.lt tr.fin .dcell input{color:#9a9a9a!important;text-decoration:line-through;font-weight:400}
 .lt tr.fin td>input,.lt tr.fin td>textarea,.lt tr.fin .stbtn,.lt tr.fin input.late{color:#9a9a9a;font-weight:400}.lt tr.fin td>input,.lt tr.fin td>textarea{text-decoration:line-through}
 .lt .stbtn{color:#000}.lt tr.fin .stbtn{color:#9a9a9a}
 .lt tr.grp td{background:var(--col);padding:6px 8px;border-bottom:1px solid var(--line)}
@@ -435,12 +439,15 @@ MS.forEach(x=>{const b=mBox(x),m=mTxt(x),t=mTtl(x),tb=b.querySelector('.mtool');
   m.addEventListener('keyup',()=>memoState(x));m.addEventListener('mouseup',()=>memoState(x));
   m.addEventListener('paste',e=>{const cd=e.clipboardData;if(!cd)return;e.preventDefault();const h=cd.getData('text/html');document.execCommand('insertHTML',false,h?cleanHTML(h):textToHTML(cd.getData('text/plain')))});
 });
+const REP={d:'매일',w:'매주',b:'격주',m:'매월',o:'1회',u:'미정'};
+const repOf=c=>REP[c.rep]?c.rep:(c.due?'o':'u');
+const repOpts=v=>Object.entries(REP).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${k==='o'?'1회 (날짜 선택)':l}</option>`).join('');
 function renderList(ls){
   const fp=$('#fPart').value,done=doneSet(),t=today(),IT=items();
   const opts=sel=>ls.map(l=>`<option value="${esc(l.id)}"${l.id===sel?' selected':''}>${esc(l.name)}</option>`).join('');
   const dis=ro?' disabled':'';
   const row=(c,first)=>{const d=pd(c.due),fin=done.has(c.list),late=d&&d<t&&!fin,l=ls.find(x=>x.id===c.list),bg=l&&lcol(l.color);
-    return `<tr class="${fin?'fin':''}${sel.has(c.id)?' sel':''}" data-id="${esc(c.id)}">${ro?'':`<td class="sk"><input type="checkbox" class="rowck" aria-label="선택"${sel.has(c.id)?' checked':''}></td>`}${first?`<td class="l1" rowspan="${first.n}" data-l="LVL 1"><input class="gname" data-g="${esc(first.k)}" data-p="${first.p}" value="${esc(first.k)}" placeholder="—" aria-label="LVL 1"${dis}></td>`:''}<td data-l="구분" class="gc"><input data-f="title" value="${esc(c.title)}"  aria-label="구분"${dis}></td><td data-l="담당자"><input data-f="who" value="${esc(c.who||'')}" aria-label="담당자" autocomplete="off"${dis}></td><td data-l="기한일"><input type="date" data-f="due" class="${late?'late':''}" value="${esc(c.due||'')}" aria-label="기한일"${dis}></td><td data-l="상태"><button type="button" class="stbtn" aria-haspopup="listbox" aria-label="상태: ${esc(l?l.name:'')}"${bg?` style="background-color:${bg}"`:''}${dis}>${esc(l?l.name:'—')}</button></td><td data-l="주요내용"><textarea data-f="desc" rows="1" aria-label="주요내용"${dis}>${esc(c.desc||'')}</textarea></td></tr>`};
+    return `<tr class="${fin?'fin':''}${sel.has(c.id)?' sel':''}" data-id="${esc(c.id)}">${ro?'':`<td class="sk"><input type="checkbox" class="rowck" aria-label="선택"${sel.has(c.id)?' checked':''}></td>`}${first?`<td class="l1" rowspan="${first.n}" data-l="LVL 1"><input class="gname" data-g="${esc(first.k)}" data-p="${first.p}" value="${esc(first.k)}" placeholder="—" aria-label="LVL 1"${dis}></td>`:''}<td data-l="구분" class="gc"><input data-f="title" value="${esc(c.title)}"  aria-label="구분"${dis}></td><td data-l="담당자"><input data-f="who" value="${esc(c.who||'')}" aria-label="담당자" autocomplete="off"${dis}></td><td data-l="기한일">${repOf(c)==='o'?`<div class="dcell"><input type="date" data-f="due" class="${late?'late':''}" value="${esc(c.due||'')}" aria-label="기한일"${dis}><select data-f="rep" class="repmini" title="기한 종류 바꾸기" aria-label="기한 종류"${dis}>${repOpts('o')}</select></div>`:`<select data-f="rep" class="repsel" aria-label="기한 종류"${dis}>${repOpts(repOf(c))}</select>`}</td><td data-l="상태"><button type="button" class="stbtn" aria-haspopup="listbox" aria-label="상태: ${esc(l?l.name:'')}"${bg?` style="background-color:${bg}"`:''}${dis}>${esc(l?l.name:'—')}</button></td><td data-l="주요내용"><textarea data-f="desc" rows="1" aria-label="주요내용"${dis}>${esc(c.desc||'')}</textarea></td></tr>`};
   const sc=lv.scrollTop;
   if(!IT.length){lv.innerHTML=`<div class="empty"><h2>항목을 먼저 만들어 주세요</h2><p>항목별로 업무를 나눠 관리할 수 있어요.</p>${ro?'':'<button class="btn" id="pNew" type="button">+ 항목 추가</button>'}</div>`;return}
   lv.innerHTML=IT.filter(it=>fp===''||it.id===fp).map(it=>{const p=esc(it.id);
@@ -627,6 +634,8 @@ lv.addEventListener('change',e=>{
   if(f==='who')v=people(v).join(', ');
   const patch={[f]:v};
   if(f==='due'&&v)patch.fresh=false;
+  if(f==='rep'){if(v!=='o'){patch.due='';patch.fresh=false}patchCard(id,patch);const a=document.activeElement;if(a&&lv.contains(a))a.blur();pending=false;render();
+    if(v==='o'){const di=lv.querySelector(`tr[data-id="${id}"] input[data-f=due]`);if(di){di.focus();try{di.showPicker()}catch(_){}}}return}
   if(f==='list')patch.pos=Math.max(0,...cards.filter(x=>x.list===v).map(x=>x.pos||0))+1000;
   patchCard(id,patch);pending=true;
 });
