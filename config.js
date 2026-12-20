@@ -7,5 +7,5 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "755631617464",
   appId: "1:755631617464:web:43311d5c2fd89a1fb7cb4d"
 };
-// 보드 열쇠는 주소의 # 뒤(#k=...)에서 읽어요. 이 값은 비워 두세요.
-window.BOARD_ID = "";
+// 팀 보드 이름이에요. 이제 로그인한 팀원만 열 수 있어요.
+window.BOARD_ID = "xzhPR3c0u5pT55-TJ4Chyx4u";
