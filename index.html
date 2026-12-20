@@ -17,7 +17,7 @@ body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.5 var(--f);dis
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(16px,3vw) 8px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:42px max(16px,3vw) 8px}
 h1{margin:0;font:800 clamp(24px,3.4vw,36px)/1.05 var(--fd);letter-spacing:-.01em;flex:1 1 auto}
 #status{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px}
 #status i{width:8px;height:8px;border-radius:50%;background:var(--soft);display:inline-block}
@@ -90,6 +90,9 @@ h1{margin:0;font:800 clamp(24px,3.4vw,36px)/1.05 var(--fd);letter-spacing:-.01em
 .mlist{height:253px;flex:1 0 auto;overflow:auto;padding:4px 0}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;width:100%;padding:4px 10px;border:0;border-bottom:1px solid #f0f1f4;background:none;font:inherit;text-align:left;color:#000;cursor:pointer}
 .mrow:hover{background:#fafbfd}
+.mrow{grid-template-columns:auto minmax(0,1fr) auto!important}.mrow b,.mrow .rule{grid-column:2!important}.mrow .nx{grid-column:3!important}
+.mgrip{grid-row:1/3;grid-column:1;width:14px;align-self:stretch;display:flex;align-items:center;justify-content:center;color:#b5bac6;cursor:grab;touch-action:none;font-size:12px;letter-spacing:-2px;user-select:none}
+.mrow:hover .mgrip{color:#555}.mrow.drag{background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.15);outline:1px solid #C00000;position:relative;z-index:2}body.mdragging,body.mdragging *{cursor:grabbing!important}
 .mrow b{font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .rule{grid-column:1;font-size:10px;line-height:1.35;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .nx{grid-row:1/3;grid-column:2;text-align:right;font-size:10px;color:#000;line-height:1.3}
@@ -483,7 +486,7 @@ function renderCal(){const el=$('#cal');if(!el)return;
   let cells='';for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=ymd(d),ev=byDay.get(k)||[],mts=meets.filter(mt=>meetOn(mt,d)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
     if(i===35&&d.getMonth()!==m)break;
     cells+=`<div class="cday${d.getMonth()!==m?' out':''}${d.getDay()===0?' sun':''}${d.getDay()===6?' sat':''}${k===tk?' tod':''}" data-d="${k}" role="gridcell" aria-label="${d.getMonth()+1}월 ${d.getDate()}일, 업무 ${ev.length}건"><span class="cnum">${d.getDate()}</span>${mts.map(mt=>`<button type="button" class="cev mt" data-mt="${esc(mt.id)}" title="${esc(mt.name)}${mt.time?' '+mt.time:''}${mt.who?' · '+esc(mt.who):''}">${esc(mt.name)}</button>`).join('')}${ev.map(c=>`<button type="button" class="cev ${cls(c)}" data-id="${esc(c.id)}" title="${esc(c.title||'구분 없음')}${c.who?' · '+esc(c.who):''}">${esc(c.title||'구분 없음')}</button>`).join('')}</div>`}
-  el.innerHTML=`<div class="chead"><h3>${y}년 ${m+1}월</h3><button type="button" data-cm="-1" aria-label="이전 달">‹</button><button type="button" data-cm="0">오늘</button><button type="button" data-cm="1" aria-label="다음 달">›</button></div>
+  el.innerHTML=`<div class="chead"><h3>${y}년 ${m+1}월</h3><button type="button" data-cm="-1" aria-label="이전 달">‹</button><button type="button" data-cm="1" aria-label="다음 달">›</button></div>
 <div class="cgrid" role="grid">${DOW.map(w=>`<div class="cdow" role="columnheader">${w}</div>`).join('')}${cells}</div></div>`;
 }
 function goRow(id){const r=lv.querySelector(`tr[data-id="${CSS.escape(id)}"]`);if(!r)return;r.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1700)}
@@ -506,10 +509,10 @@ function meetOn(mt,d){if(meetTBD(mt))return false;if(mt.freq==='o')return ymd(d)
 function meetNext(mt,from){if(mt.freq==='o'){const d=!meetTBD(mt)&&pd(mt.start);return d&&d>=from?d:null}for(let i=0;i<70;i++){const d=addD(from,i);if(meetOn(mt,d))return d}return null}
 const meetRule=mt=>(mt.freq==='o'?['1회',pd(mt.start)?mdate(pd(mt.start)):'날짜 미정',mt.time||'시간 미정']:[mt.freq==='u'?'주기 미정':(FREQ[mt.freq]||'매주')+(mt.freq==='m'?' '+(NTH[mt.nth]||'첫째')+' 주':'')+(mt.freq==='b'&&!pd(mt.start)?' (시작일 미정)':''),dowOK(mt)?DOW[+mt.dow]+'요일':'요일 미정',mt.time||'시간 미정']).join(' · ');
 function renderMeet(){const el=$('#meetList');if(!el)return;$('#meetAdd').hidden=ro||!db;if(meetEdit)return;
-  const t=today();const rows=meets.map(mt=>{const n=meetNext(mt,t),past=!n&&mt.freq==='o'&&!meetTBD(mt)?pd(mt.start):null;return{mt,n,past}}).sort((a,b)=>(a.n?a.n-0:a.past?9e15+1+(t-a.past):9e15)-(b.n?b.n-0:b.past?9e15+1+(t-b.past):9e15)||(a.mt.time||'').localeCompare(b.mt.time||''));
+  const t=today();const manual=meets.some(m=>typeof m.ord==='number');const rows=meets.map(mt=>{const n=meetNext(mt,t),past=!n&&mt.freq==='o'&&!meetTBD(mt)?pd(mt.start):null;return{mt,n,past}}).sort((a,b)=>manual?((typeof a.mt.ord==='number'?a.mt.ord:1e12+(a.mt.created||0))-(typeof b.mt.ord==='number'?b.mt.ord:1e12+(b.mt.created||0))):(a.n?a.n-0:a.past?9e15+1+(t-a.past):9e15)-(b.n?b.n-0:b.past?9e15+1+(t-b.past):9e15)||(a.mt.time||'').localeCompare(b.mt.time||''));
   if(!rows.length){el.innerHTML=`<div class="mempty">등록된 정기 회의가 없어요.<br>오른쪽 위 <b>+ 회의 추가</b>로 주간회의, 월간보고 같은<br>반복 회의를 등록해 보세요.</div>`;return}
   el.innerHTML=rows.map(({mt,n,past})=>{const dd=n?Math.round((n-t)/864e5):null;const badge=dd===0?'<em class="td">오늘</em>':dd===1?'<em class="tm">내일</em>':dd!=null?`<em>D-${dd}</em>`:past?'<em class="un">지남</em>':'<em class="un">미정</em>';
-    return `<button type="button" class="mrow" data-id="${esc(mt.id)}" title="눌러서 수정"><b>${esc(mt.name||'이름 없는 회의')}</b><span class="nx">${badge}<br>${n?mdate(n):past?mdate(past):'일정 미정'}</span><span class="rule">${esc(meetRule(mt))}${mt.who?' · '+esc(mt.who):''}</span></button>`}).join('');
+    return `<button type="button" class="mrow" data-id="${esc(mt.id)}" title="눌러서 수정"><span class="mgrip" title="끌어서 순서 바꾸기" aria-hidden="true"${ro?' hidden':''}>⋮⋮</span><b>${esc(mt.name||'이름 없는 회의')}</b><span class="nx">${badge}<br>${n?mdate(n):past?mdate(past):'일정 미정'}</span><span class="rule">${esc(meetRule(mt))}${mt.who?' · '+esc(mt.who):''}</span></button>`}).join('');
 }
 function meetForm(mt){meetEdit=mt?mt.id:'new';const v=mt||{name:'',freq:'w',nth:1,dow:1,time:'10:00',who:'',start:ymd(today())};const el=$('#meetList');
   el.innerHTML=`<form class="mform" id="meetFm"><label for="mfN">회의명</label><input id="mfN" maxlength="40" required value="${esc(v.name)}" placeholder="예: 주간 업무회의">
@@ -526,11 +529,22 @@ function meetForm(mt){meetEdit=mt?mt.id:'new';const v=mt||{name:'',freq:'w',nth:
   if(mt)$('#mfDel').onclick=()=>{const old=meets.find(x=>x.id===mt.id);if(!old)return;meets=meets.filter(x=>x.id!==mt.id);meetEdit=null;write('m'+mt.id,()=>db.collection('meetings').doc(mt.id).delete());renderMeet();renderCal();const{id,...data}=old;toast(`"${old.name}" 회의를 삭제했어요`,()=>{meets.push(old);renderMeet();renderCal();write('m'+id,()=>db.collection('meetings').doc(id).set(data))})};
   $('#meetFm').onsubmit=e=>{e.preventDefault();const data={name:$('#mfN').value.trim().slice(0,40),freq:$('#mfF').value,nth:+$('#mfT').value,dow:$('#mfD').value===''?'':+$('#mfD').value,time:$('#mfHu').checked?'':$('#mfH').value,who:$('#mfW').value.trim().slice(0,60),start:$('#mfSu').checked?'':$('#mfS').value,updated:Date.now()};if(!data.name){$('#mfN').focus();return}
     const ref=mt?db.collection('meetings').doc(mt.id):db.collection('meetings').doc();if(!mt)data.created=Date.now();else data.created=mt.created||Date.now();
+    if(mt&&typeof mt.ord==='number')data.ord=mt.ord;else if(!mt&&meets.some(m=>typeof m.ord==='number'))data.ord=Math.max(...meets.filter(m=>typeof m.ord==='number').map(m=>m.ord))+1;
     const i=meets.findIndex(x=>x.id===ref.id);if(i>=0)meets[i]={id:ref.id,...data};else meets.push({id:ref.id,...data});
     write('m'+ref.id,()=>ref.set(data));meetEdit=null;renderMeet();renderCal()};
 }
 $('#meetAdd').addEventListener('click',()=>{if(!ro&&db)meetForm(null)});
-$('#meetList').addEventListener('click',e=>{const r=e.target.closest('.mrow');if(r&&!ro&&db){const mt=meets.find(x=>x.id===r.dataset.id);if(mt)meetForm(mt)}});
+let mDrag=null,mSkip=false;
+$('#meetList').addEventListener('pointerdown',e=>{const g=e.target.closest('.mgrip');if(!g||ro||!db||e.button>0)return;e.preventDefault();const row=g.closest('.mrow');mDrag={row,y:e.clientY,moved:false};row.classList.add('drag');document.body.classList.add('mdragging');g.setPointerCapture(e.pointerId)});
+$('#meetList').addEventListener('pointermove',e=>{if(!mDrag)return;const list=$('#meetList');mDrag.moved=mDrag.moved||Math.abs(e.clientY-mDrag.y)>3;
+  const lr=list.getBoundingClientRect();if(e.clientY<lr.top+20)list.scrollTop-=8;else if(e.clientY>lr.bottom-20)list.scrollTop+=8;
+  const rows=[...list.querySelectorAll('.mrow')].filter(r=>r!==mDrag.row);let before=null;for(const r of rows){const b=r.getBoundingClientRect();if(e.clientY<b.top+b.height/2){before=r;break}}
+  if(before!==mDrag.row.nextSibling||(!before&&mDrag.row!==list.lastElementChild))list.insertBefore(mDrag.row,before)});
+const mEnd=()=>{if(!mDrag)return;const {row,moved}=mDrag;mDrag=null;row.classList.remove('drag');document.body.classList.remove('mdragging');if(!moved)return;mSkip=true;setTimeout(()=>mSkip=false,0);
+  const ids=[...$('#meetList').querySelectorAll('.mrow')].map(r=>r.dataset.id);
+  ids.forEach((id,i)=>{const mt=meets.find(x=>x.id===id);if(!mt||mt.ord===i)return;mt.ord=i;const {id:_,...data}=mt;write('m'+id,()=>db.collection('meetings').doc(id).set(data))});renderMeet()};
+$('#meetList').addEventListener('pointerup',mEnd);$('#meetList').addEventListener('pointercancel',mEnd);
+$('#meetList').addEventListener('click',e=>{if(mSkip||e.target.closest('.mgrip'))return;const r=e.target.closest('.mrow');if(r&&!ro&&db){const mt=meets.find(x=>x.id===r.dataset.id);if(mt)meetForm(mt)}});
 $('#meetList').addEventListener('keydown',e=>{if(e.key==='Escape'&&meetEdit){meetEdit=null;renderMeet()}});
 function renderForce(){const a=document.activeElement;if(a&&(board.contains(a)||lv.contains(a)))a.blur();render()}
 [board,lv].forEach(E=>E.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},0)));
