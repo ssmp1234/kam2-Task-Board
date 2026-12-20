@@ -253,56 +253,17 @@ body.rowdrag,body.rowdrag *{cursor:grabbing!important;user-select:none}
 .l1tag{font-size:13px;color:var(--soft);margin-bottom:2px;overflow-wrap:anywhere}
 @media(max-width:760px){.lt{min-width:0}.lt thead{display:none}.lt tr:not(.grp){display:grid;padding:6px 4px}.lt td{border:0;display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:4px}.lt td[data-l]::before{content:attr(data-l);font-size:13px;color:var(--soft)}.lt tr:not(.grp){border-bottom:1px solid var(--line)}.lt td:last-child{justify-content:end;display:flex}.addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.addrow input[name=desc]{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.card.drag{transform:none}}
-#auth{position:fixed;inset:0;z-index:50;background:#f4f5f8;display:flex;align-items:center;justify-content:center;padding:16px}
-#auth[hidden]{display:none}
-.abox{width:min(400px,100%);background:#fff;border:1px solid var(--line);border-top:3px solid #C00000;border-radius:12px;padding:28px 26px 22px;box-shadow:0 8px 30px rgba(20,26,51,.08)}
-.abox h2{margin:0 0 4px;font-size:22px;color:#000}
-.abox .asub{margin:0 0 20px;font-size:14px;color:var(--soft);line-height:1.5}
-.abox label{display:block;font-size:13px;font-weight:700;color:#000;margin:0 0 6px}
-.abox input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:inherit;font-size:15px;color:#000;background:#fff;margin:0 0 14px}
-.abox input:focus{outline:2px solid #C00000;outline-offset:-1px;border-color:#C00000}
-.abox .amain{width:100%;min-height:46px;border:0;border-radius:8px;background:#C00000;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
-.abox .amain:hover{background:#a00000}.abox .amain:disabled{opacity:.6;cursor:default}
-.abox .alinks{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:13px}
-.abox .alinks button,.abox .alink{border:0;background:none;padding:4px 0;color:#1f5fbf;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
-.abox .amsg{min-height:20px;margin:0 0 10px;font-size:13px;line-height:1.5;color:#C00000}
-.abox .amsg.ok{color:#1a7f37}
-#who{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;color:var(--soft)}
-#who[hidden]{display:none}
-#who button{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#000;font:inherit;font-size:13px;cursor:pointer}
-#who button:hover{border-color:#C00000;color:#C00000}
-#teamDlg textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.6;color:#000;resize:vertical}
-#teamDlg .tdbody{padding:20px 22px}
-#teamDlg h2{margin:0 0 6px;font-size:19px;color:#000}
-#teamDlg p{margin:0 0 12px;font-size:13px;color:var(--soft);line-height:1.5}
-#teamDlg .tdbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-#teamDlg .tdbtns button{min-height:40px;padding:0 16px;border-radius:8px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-#tdSave{border:0;background:#C00000;color:#fff}#tdCancel{border:1px solid var(--line);background:#fff;color:#000}
-#tdMsg{font-size:13px;color:#C00000;margin-top:8px;min-height:18px}
 </style>
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
 <body>
 <header class="top">
   <h1 id="bTitle">KAM 2 사업기획팀</h1>
   <span id="status"><i></i><span id="stxt">연결 중…</span></span>
   <button class="ghostbtn" id="setBtn" type="button" hidden>보드 설정</button>
-  <div id="who" hidden><span id="whoMail"></span><button type="button" id="teamBtn" hidden>팀원 관리</button><button type="button" id="outBtn">로그아웃</button></div>
 </header>
-<div id="auth" hidden><div class="abox">
-  <h2 id="aTitle">로그인</h2><p class="asub" id="aSub">KAM 2 사업기획팀 업무 보드</p>
-  <form id="aForm" novalidate>
-    <div id="aFields"><label for="aMail">이메일</label><input id="aMail" type="email" autocomplete="username" required>
-    <div id="aPwWrap"><label for="aPw">비밀번호</label><input id="aPw" type="password" autocomplete="current-password" minlength="6" required></div>
-    <div id="aPw2Wrap" hidden><label for="aPw2">비밀번호 확인</label><input id="aPw2" type="password" autocomplete="new-password" minlength="6"></div></div>
-    <p class="amsg" id="aMsg" role="status"></p>
-    <button class="amain" id="aGo" type="submit">로그인</button>
-  </form>
-  <div class="alinks" id="aLinks"><button type="button" id="aToSign">처음이에요 (가입하기)</button><button type="button" id="aToReset">비밀번호를 잊었어요</button></div>
-</div></div>
 
 <div class="memo"><div class="mgrid"><h2 class="mhead ha">공지 및 정보사항</h2><div class="mbox" data-s="l"><input class="mtitle" maxlength="60" placeholder="제목을 입력하세요" aria-label="왼쪽 메모 제목"><div class="mtool" role="toolbar" aria-label="메모 서식"><button type="button" data-c="bold" title="굵게 (Ctrl+B)" aria-label="굵게"><b>B</b></button><button type="button" data-c="italic" title="기울임 (Ctrl+I)" aria-label="기울임"><i style="font-family:Georgia,serif">I</i></button><button type="button" data-c="underline" title="밑줄 (Ctrl+U)" aria-label="밑줄"><u>U</u></button><button type="button" data-c="strikeThrough" title="취소선" aria-label="취소선"><s>S</s></button><span class="sep"></span><button type="button" data-c="foreColor" data-v="#C00000" title="빨간 글자" aria-label="빨간 글자"><span class="sw" style="background:#C00000"></span></button><button type="button" data-c="foreColor" data-v="#1f5fbf" title="파란 글자" aria-label="파란 글자"><span class="sw" style="background:#1f5fbf"></span></button><button type="button" data-c="foreColor" data-v="#1b1f2a" title="검은 글자" aria-label="검은 글자"><span class="sw" style="background:#1b1f2a"></span></button><button type="button" data-c="hiliteColor" data-v="#fff59d" title="형광펜" aria-label="형광펜"><span class="hl">가</span></button></div><div class="mtext" contenteditable="true" role="textbox" aria-multiline="true" aria-label="왼쪽 메모" data-ph="메모를 자유롭게 적어주세요"></div><span class="mst" aria-live="polite"></span></div><div class="mbox" data-s="m"><input class="mtitle" maxlength="60" placeholder="제목을 입력하세요" aria-label="가운데 메모 제목"><div class="mtool" role="toolbar" aria-label="메모 서식"><button type="button" data-c="bold" title="굵게 (Ctrl+B)" aria-label="굵게"><b>B</b></button><button type="button" data-c="italic" title="기울임 (Ctrl+I)" aria-label="기울임"><i style="font-family:Georgia,serif">I</i></button><button type="button" data-c="underline" title="밑줄 (Ctrl+U)" aria-label="밑줄"><u>U</u></button><button type="button" data-c="strikeThrough" title="취소선" aria-label="취소선"><s>S</s></button><span class="sep"></span><button type="button" data-c="foreColor" data-v="#C00000" title="빨간 글자" aria-label="빨간 글자"><span class="sw" style="background:#C00000"></span></button><button type="button" data-c="foreColor" data-v="#1f5fbf" title="파란 글자" aria-label="파란 글자"><span class="sw" style="background:#1f5fbf"></span></button><button type="button" data-c="foreColor" data-v="#1b1f2a" title="검은 글자" aria-label="검은 글자"><span class="sw" style="background:#1b1f2a"></span></button><button type="button" data-c="hiliteColor" data-v="#fff59d" title="형광펜" aria-label="형광펜"><span class="hl">가</span></button></div><div class="mtext" contenteditable="true" role="textbox" aria-multiline="true" aria-label="가운데 메모" data-ph="메모를 자유롭게 적어주세요"></div><span class="mst" aria-live="polite"></span></div><h2 class="mhead hb">정기 회의체</h2><div class="mbox meet" data-s="r"><div class="mhd"><span>회의 목록</span><button type="button" class="madd" id="meetAdd">+ 회의 추가</button></div><div class="mlist" id="meetList" aria-live="polite"></div></div></div></div>
 <div class="shead"><h2 class="mhead">업무 현황</h2><div class="stats"><span>업무 <b id="sAll">0</b></span><span class="od">마감 지남 <b id="sLate">0</b></span><span>이번 주 마감 <b id="sWeek">0</b></span></div></div><div class="work"><div class="wleft"><div class="navrow"><nav class="parts" id="partNav" aria-label="항목 선택"></nav><div class="navbtns"><button class="delsel" id="delMain" type="button" hidden disabled>삭제</button><button class="addtop" id="addMain" type="button" hidden>+ 추가</button></div></div><input type="hidden" id="fPart" value="0">
@@ -366,12 +327,6 @@ body.rowdrag,body.rowdrag *{cursor:grabbing!important;user-select:none}
   </form>
 </dialog>
 
-<dialog id="teamDlg" aria-label="팀원 관리"><div class="tdbody">
-  <h2>팀원 관리</h2><p>보드에 들어올 수 있는 이메일을 한 줄에 하나씩 적어 주세요. 여기 없는 사람은 가입해도 보드를 볼 수 없어요.</p>
-  <textarea id="tdList" spellcheck="false" aria-label="허락한 이메일 목록"></textarea>
-  <div id="tdMsg" role="status"></div>
-  <div class="tdbtns"><button type="button" id="tdCancel">취소</button><button type="button" id="tdSave">저장</button></div>
-</div></dialog>
 <dialog id="setDlg" aria-label="보드 설정">
   <form class="dlg" id="setForm">
     <h3>보드 설정</h3>
@@ -841,54 +796,7 @@ function snap(){}
   const BK=(location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{6,64})/)||[])[1]||window.BOARD_ID;
   if(!BK){setStatus('bad','링크 확인');$('#listView').innerHTML='<div class="empty"><h2>보드 링크를 확인해 주세요</h2><p>팀에서 받은 전체 링크(# 뒤까지)로 들어와야 보드가 열려요.</p></div>';return}
   firebase.initializeApp(cfg);
-  const auth=firebase.auth(),fs=firebase.firestore(),teamRef=fs.doc('access/team');
-  const A=id=>document.getElementById(id);let mode='in',started=false,admin=false;
-  const ERR={'auth/invalid-email':'이메일 형식을 확인해 주세요.','auth/missing-password':'비밀번호를 입력해 주세요.','auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요.','auth/wrong-password':'이메일 또는 비밀번호가 맞지 않아요.','auth/user-not-found':'이메일 또는 비밀번호가 맞지 않아요.','auth/email-already-in-use':'이미 가입한 이메일이에요. 로그인해 주세요.','auth/weak-password':'비밀번호는 6자 이상으로 정해 주세요.','auth/too-many-requests':'시도가 너무 많아요. 잠시 후 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.','auth/operation-not-allowed':'이메일 로그인이 아직 켜져 있지 않아요. 관리자에게 알려 주세요.','auth/configuration-not-found':'이메일 로그인이 아직 켜져 있지 않아요. 관리자에게 알려 주세요.'};
-  const msg=(t,ok)=>{A('aMsg').textContent=t||'';A('aMsg').className='amsg'+(ok?' ok':'')};
-  const errMsg=e=>ERR[e&&e.code]||('문제가 생겼어요. 다시 시도해 주세요. ('+((e&&e.code)||'unknown')+')');
-  function setMode(m,keepMsg){mode=m;if(!keepMsg)msg('');
-    const t={in:['로그인','KAM 2 사업기획팀 업무 보드','로그인'],up:['가입하기','처음 한 번만 가입하면 돼요. 가입 후 받은 메일의 인증 링크를 눌러 주세요.','가입하기'],reset:['비밀번호 재설정','가입한 이메일로 재설정 링크를 보내 드려요.','재설정 메일 받기'],verify:['이메일 인증이 필요해요','','인증했어요'],deny:['아직 권한이 없어요','','로그아웃']}[m];
-    A('aTitle').textContent=t[0];A('aSub').textContent=t[1];A('aGo').textContent=t[2];
-    A('aFields').hidden=m==='verify'||m==='deny';A('aPwWrap').hidden=m==='reset';A('aPw2Wrap').hidden=m!=='up';
-    A('aPw').autocomplete=m==='up'?'new-password':'current-password';
-    A('aToSign').textContent=m==='in'?'처음이에요 (가입하기)':m==='verify'?'인증 메일 다시 받기':'로그인으로 돌아가기';
-    A('aToReset').textContent=m==='in'?'비밀번호를 잊었어요':m==='verify'?'로그아웃':'';A('aToReset').hidden=!(m==='in'||m==='verify');
-    A('aToSign').hidden=m==='deny';A('aLinks').hidden=false}
-  function showAuth(on){A('auth').hidden=!on;A('who').hidden=on;if(on)setStatus('', '로그인 필요')}
-  const contUrl=location.href.split('#')[0];
-  const sendVerify=async u=>{try{await u.sendEmailVerification({url:contUrl})}catch(e){if(/continue-uri|unauthorized/.test(e.code||''))await u.sendEmailVerification();else throw e}};
-  A('aToSign').onclick=async()=>{if(mode==='in')return setMode('up');if(mode==='verify'){try{await sendVerify(auth.currentUser);msg('인증 메일을 다시 보냈어요. 메일함(스팸함도)을 확인해 주세요.',1)}catch(e){msg(errMsg(e))}return}setMode('in')};
-  A('aToReset').onclick=()=>{if(mode==='verify')return auth.signOut();setMode('reset')};
-  A('aForm').onsubmit=async e=>{e.preventDefault();const mail=A('aMail').value.trim(),pw=A('aPw').value;A('aGo').disabled=true;
-    try{
-      if(mode==='in'){await auth.signInWithEmailAndPassword(mail,pw)}
-      else if(mode==='up'){if(pw!==A('aPw2').value){msg('비밀번호 확인이 서로 달라요.');return}
-        const c=await auth.createUserWithEmailAndPassword(mail,pw);await sendVerify(c.user);}
-      else if(mode==='reset'){if(!mail){msg('이메일을 입력해 주세요.');return}await auth.sendPasswordResetEmail(mail);setMode('in',1);msg('재설정 메일을 보냈어요. 메일의 링크에서 새 비밀번호를 정한 뒤 로그인해 주세요.',1)}
-      else if(mode==='verify'){await auth.currentUser.reload();if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);gate(auth.currentUser)}else msg('아직 인증이 확인되지 않았어요. 메일의 링크를 누른 뒤 다시 눌러 주세요.')}
-      else if(mode==='deny'){await auth.signOut()}
-    }catch(err){msg(errMsg(err))}finally{A('aGo').disabled=false}};
-  A('outBtn').onclick=()=>auth.signOut().then(()=>location.reload());
-  async function gate(u){
-    if(!u){showAuth(true);setMode('in');return}
-    if(!u.emailVerified){showAuth(true);setMode('verify');A('aSub').textContent=u.email+' 로 인증 메일을 보냈어요. 메일의 링크를 누른 뒤 아래 버튼을 눌러 주세요. 메일이 안 보이면 스팸함도 확인해 주세요.';return}
-    let team=null;
-    try{const d=await teamRef.get();team=d.exists?d.data():null;
-      if(!team){await teamRef.set({emails:[u.email.toLowerCase()],admins:[u.email.toLowerCase()]});team={emails:[u.email.toLowerCase()],admins:[u.email.toLowerCase()]}}
-    }catch(e){showAuth(true);setMode('deny');A('aSub').textContent=u.email+' 은 아직 이 보드에 등록되지 않았어요. 관리자에게 이 이메일을 팀원으로 추가해 달라고 요청한 뒤, 다시 로그인해 주세요.';return}
-    admin=(team.admins||[]).includes(u.email.toLowerCase());
-    A('whoMail').textContent=u.email;A('teamBtn').hidden=!admin;showAuth(false);
-    if(!started){started=true;startData()}}
-  auth.onAuthStateChanged(gate);
-  A('teamBtn').onclick=async()=>{A('tdMsg').textContent='';try{const d=await teamRef.get();A('tdList').value=((d.data()||{}).emails||[]).join('\n')}catch(e){A('tdMsg').textContent='목록을 불러오지 못했어요.'}A('teamDlg').showModal()};
-  A('tdCancel').onclick=()=>A('teamDlg').close();
-  A('tdSave').onclick=async()=>{const me=auth.currentUser.email.toLowerCase();
-    let list=[...new Set(A('tdList').value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean))];
-    const bad=list.filter(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));if(bad.length){A('tdMsg').textContent='이메일 형식이 아니에요: '+bad.join(', ');return}
-    if(!list.includes(me))list.unshift(me);
-    try{const d=await teamRef.get();await teamRef.set({emails:list,admins:(d.data()||{}).admins||[me]});A('teamDlg').close();toast('팀원 목록을 저장했어요 ('+list.length+'명)')}catch(e){A('tdMsg').textContent='저장하지 못했어요. 관리자만 바꿀 수 있어요.'}};
-  function startData(){
-  db=fs.doc('boards/'+BK);
+  db=firebase.firestore().doc('boards/'+BK);
   const timer=setTimeout(()=>setStatus('bad','연결이 느려요. 최신이 아닐 수 있어요'),10000);
   const ok=m=>{if(!m.fromCache){clearTimeout(timer);setStatus('ok','실시간 동기화')}};
   const fail=e=>{clearTimeout(timer);setStatus('bad','연결이 끊겼어요');console.error(e)};
@@ -901,7 +809,6 @@ function snap(){}
     if(cur&&dlg.open)fillCard();
   },fail);
   db.onSnapshot(s=>{meta=s.exists?{...s.data()}:{};render()},()=>{});
-  }
 })();
 }
 </script>
