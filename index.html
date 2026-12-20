@@ -509,7 +509,7 @@ function meetOn(mt,d){if(meetTBD(mt))return false;if(mt.freq==='o')return ymd(d)
   if(mt.freq==='b'){const a=pd(mt.start)||new Date(mt.created||Date.now());const a0=addD(new Date(a.getFullYear(),a.getMonth(),a.getDate()),(dow-a.getDay()+7)%7);const w=Math.round((d-a0)/864e5/7);return w%2===0}
   return true}
 function meetNext(mt,from){if(mt.freq==='o'){const d=!meetTBD(mt)&&pd(mt.start);return d&&d>=from?d:null}for(let i=0;i<70;i++){const d=addD(from,i);if(meetOn(mt,d))return d}return null}
-const meetRule=mt=>(mt.freq==='o'?['1회',pd(mt.start)?mdate(pd(mt.start)):'날짜 미정',mt.time||'시간 미정']:[mt.freq==='u'?'주기 미정':(FREQ[mt.freq]||'매주')+(mt.freq==='m'?' '+(NTH[mt.nth]||'첫째')+' 주':'')+(mt.freq==='b'&&!pd(mt.start)?' (시작일 미정)':''),dowOK(mt)?DOW[+mt.dow]+'요일':'요일 미정',mt.time||'시간 미정']).join(' · ');
+const meetRule=mt=>meetTBD(mt)?'일정 미정':(mt.freq==='o'?['1회',pd(mt.start)?mdate(pd(mt.start)):'날짜 미정',mt.time||'시간 미정']:[mt.freq==='u'?'주기 미정':(FREQ[mt.freq]||'매주')+(mt.freq==='m'?' '+(NTH[mt.nth]||'첫째')+' 주':'')+(mt.freq==='b'&&!pd(mt.start)?' (시작일 미정)':''),dowOK(mt)?DOW[+mt.dow]+'요일':'요일 미정',mt.time||'시간 미정']).join(' · ');
 function renderMeet(){const el=$('#meetList');if(!el)return;$('#meetAdd').hidden=ro||!db;if(meetEdit)return;
   const t=today();const manual=meets.some(m=>typeof m.ord==='number');const rows=meets.map(mt=>{const n=meetNext(mt,t),past=!n&&mt.freq==='o'&&!meetTBD(mt)?pd(mt.start):null;return{mt,n,past}}).sort((a,b)=>manual?((typeof a.mt.ord==='number'?a.mt.ord:1e12+(a.mt.created||0))-(typeof b.mt.ord==='number'?b.mt.ord:1e12+(b.mt.created||0))):(a.n?a.n-0:a.past?9e15+1+(t-a.past):9e15)-(b.n?b.n-0:b.past?9e15+1+(t-b.past):9e15)||(a.mt.time||'').localeCompare(b.mt.time||''));
   if(!rows.length){el.innerHTML=`<div class="mempty">등록된 정기 회의가 없어요.<br>오른쪽 위 <b>+ 회의 추가</b>로 주간회의, 월간보고 같은<br>반복 회의를 등록해 보세요.</div>`;return}
@@ -523,7 +523,8 @@ function meetForm(mt){meetEdit=mt?mt.id:'new';const v=mt||{name:'',freq:'w',nth:
 <label for="mfS" id="mfSl"${v.freq==='b'||v.freq==='o'?'':' hidden'}>${v.freq==='o'?'날짜':'시작일'}</label><div class="two" id="mfSw"${v.freq==='b'||v.freq==='o'?'':' hidden'}><input id="mfS" type="date" value="${esc(v.start||'')}" aria-label="날짜"${v.start?'':' disabled'}><label class="tbd"><input type="checkbox" id="mfSu"${v.start?'':' checked'}>미정</label></div>
 <label for="mfW">주관·참석</label><input id="mfW" maxlength="60" value="${esc(v.who||'')}" placeholder="예: 팀장, 전원">
 <div class="acts">${mt?'<button type="button" class="dl" id="mfDel">삭제</button>':''}<button type="button" id="mfX">취소</button><button type="submit" class="sv">저장</button></div></form>`;
-  const sync=()=>{const f=$('#mfF').value,ds=f==='b'||f==='o';$('#mfT').hidden=f!=='m';$('#mfSw').hidden=$('#mfSl').hidden=!ds;$('#mfSl').textContent=f==='o'?'날짜':'시작일';$('#mfD').hidden=f==='o';$('#mfDl').textContent=f==='o'?'시간':'요일·시간'};
+  const sync=()=>{const f=$('#mfF').value,ds=f==='b'||f==='o';$('#mfT').hidden=f!=='m';$('#mfSw').hidden=$('#mfSl').hidden=!ds;$('#mfSl').textContent=f==='o'?'날짜':'시작일';$('#mfD').hidden=f==='o';$('#mfDl').textContent=f==='o'?'시간':'요일·시간';const u=f==='u';if(u){$('#mfD').value='';$('#mfHu').checked=true;$('#mfH').disabled=true}$('#mfD').disabled=u;$('#mfHu').disabled=u};
+  sync();
   $('#mfSu').addEventListener('change',()=>{$('#mfS').disabled=$('#mfSu').checked;if(!$('#mfSu').checked){if(!$('#mfS').value)$('#mfS').value=ymd(today());$('#mfS').focus()}});$('#mfF').addEventListener('change',sync);
   $('#mfHu').addEventListener('change',()=>{$('#mfH').disabled=$('#mfHu').checked;if(!$('#mfHu').checked){if(!$('#mfH').value)$('#mfH').value='10:00';$('#mfH').focus()}});
   $('#mfN').focus();
