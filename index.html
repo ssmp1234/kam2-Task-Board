@@ -94,7 +94,8 @@ h1{margin:0;font:800 clamp(24px,3.4vw,36px)/1.05 var(--fd);letter-spacing:-.01em
 .mrow .rule{grid-column:1;font-size:13px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .nx{grid-row:1/3;grid-column:2;text-align:right;font-size:13px;color:#000;line-height:1.35}
 .mrow .nx em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:#eef1f6;color:#1f5fbf;margin-bottom:2px}
-.mrow .nx em.td{background:#C00000;color:#fff}.mrow .nx em.tm{background:#fde8e8;color:#C00000}
+.mrow .nx em.td{background:#C00000;color:#fff}.mrow .nx em.un{background:#f1f1f1;color:#777}.mform .tbd{flex:none;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px;color:#555}.mform .tbd input{flex:none;width:16px;height:16px;min-height:0;padding:0;margin:0;accent-color:#C00000}.mform #mfH{min-width:0}.mform #mfH:disabled{background:#f1f1f1;color:#aaa}
+.nx em.tm{background:#fde8e8;color:#C00000}
 .mempty{padding:28px 16px;text-align:center;font-size:14px;color:var(--soft);line-height:1.6}
 .mform{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 8px;align-items:center;padding:10px 12px;font-size:14px}
 .mform label{color:#555;font-size:13px}
@@ -537,33 +538,35 @@ $('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');
   const d=e.target.closest('.cday.out');if(d){const x=pd(d.dataset.d);calM=new Date(x.getFullYear(),x.getMonth(),1);renderCal()}});
 /* ---------- 정기 회의체 ---------- */
 let meets=[],meetEdit=null;
-const FREQ={w:'매주',b:'격주',m:'매월'},NTH={1:'첫째',2:'둘째',3:'셋째',4:'넷째',5:'마지막'};
+const FREQ={w:'매주',b:'격주',m:'매월',u:'미정'},NTH={1:'첫째',2:'둘째',3:'셋째',4:'넷째',5:'마지막'};
 const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 function nthDow(y,m,nth,dow){if(nth==5){const l=new Date(y,m+1,0);return addD(l,-((l.getDay()-dow+7)%7))}const f=new Date(y,m,1);const d=addD(f,(dow-f.getDay()+7)%7+(nth-1)*7);return d.getMonth()===m?d:null}
-function meetOn(mt,d){const dow=+mt.dow;if(d.getDay()!==dow)return false;
+const meetTBD=mt=>mt.freq==='u'||!(+mt.dow>=0&&+mt.dow<=6)||mt.dow===''||mt.dow==null;
+function meetOn(mt,d){if(meetTBD(mt))return false;const dow=+mt.dow;if(d.getDay()!==dow)return false;
   if(mt.freq==='m'){const x=nthDow(d.getFullYear(),d.getMonth(),+mt.nth||1,dow);return !!x&&x.getDate()===d.getDate()}
   if(mt.freq==='b'){const a=pd(mt.start)||new Date(mt.created||Date.now());const a0=addD(new Date(a.getFullYear(),a.getMonth(),a.getDate()),(dow-a.getDay()+7)%7);const w=Math.round((d-a0)/864e5/7);return w%2===0}
   return true}
 function meetNext(mt,from){for(let i=0;i<70;i++){const d=addD(from,i);if(meetOn(mt,d))return d}return null}
-const meetRule=mt=>`${FREQ[mt.freq]||'매주'} ${mt.freq==='m'?(NTH[mt.nth]||'첫째')+' ':''}${DOW[+mt.dow]}요일${mt.time?' '+mt.time:''}`;
+const meetRule=mt=>[mt.freq==='u'?'주기 미정':(FREQ[mt.freq]||'매주')+(mt.freq==='m'?' '+(NTH[mt.nth]||'첫째')+' 주':''),(+mt.dow>=0&&+mt.dow<=6&&mt.dow!==''&&mt.dow!=null)?DOW[+mt.dow]+'요일':'요일 미정',mt.time||'시간 미정'].join(' · ');
 function renderMeet(){const el=$('#meetList');if(!el)return;$('#meetAdd').hidden=ro||!db;if(meetEdit)return;
   const t=today();const rows=meets.map(mt=>({mt,n:meetNext(mt,t)})).sort((a,b)=>(a.n?a.n-0:9e15)-(b.n?b.n-0:9e15)||(a.mt.time||'').localeCompare(b.mt.time||''));
   if(!rows.length){el.innerHTML=`<div class="mempty">등록된 정기 회의가 없어요.<br>오른쪽 위 <b>+ 회의 추가</b>로 주간회의, 월간보고 같은<br>반복 회의를 등록해 보세요.</div>`;return}
-  el.innerHTML=rows.map(({mt,n})=>{const dd=n?Math.round((n-t)/864e5):null;const badge=dd===0?'<em class="td">오늘</em>':dd===1?'<em class="tm">내일</em>':dd!=null?`<em>D-${dd}</em>`:'';
-    return `<button type="button" class="mrow" data-id="${esc(mt.id)}" title="눌러서 수정"><b>${esc(mt.name||'이름 없는 회의')}</b><span class="nx">${badge}<br>${n?`${n.getMonth()+1}/${n.getDate()} (${DOW[n.getDay()]})`:''}</span><span class="rule">${esc(meetRule(mt))}${mt.who?' · '+esc(mt.who):''}</span></button>`}).join('');
+  el.innerHTML=rows.map(({mt,n})=>{const dd=n?Math.round((n-t)/864e5):null;const badge=dd===0?'<em class="td">오늘</em>':dd===1?'<em class="tm">내일</em>':dd!=null?`<em>D-${dd}</em>`:'<em class="un">미정</em>';
+    return `<button type="button" class="mrow" data-id="${esc(mt.id)}" title="눌러서 수정"><b>${esc(mt.name||'이름 없는 회의')}</b><span class="nx">${badge}<br>${n?`${n.getMonth()+1}/${n.getDate()} (${DOW[n.getDay()]})`:'일정 미정'}</span><span class="rule">${esc(meetRule(mt))}${mt.who?' · '+esc(mt.who):''}</span></button>`}).join('');
 }
 function meetForm(mt){meetEdit=mt?mt.id:'new';const v=mt||{name:'',freq:'w',nth:1,dow:1,time:'10:00',who:'',start:ymd(today())};const el=$('#meetList');
   el.innerHTML=`<form class="mform" id="meetFm"><label for="mfN">회의명</label><input id="mfN" maxlength="40" required value="${esc(v.name)}" placeholder="예: 주간 업무회의">
 <label for="mfF">주기</label><div class="two"><select id="mfF">${Object.entries(FREQ).map(([k,l])=>`<option value="${k}"${v.freq===k?' selected':''}>${l}</option>`).join('')}</select><select id="mfT" aria-label="몇째 주"${v.freq==='m'?'':' hidden'}>${Object.entries(NTH).map(([k,l])=>`<option value="${k}"${+v.nth===+k?' selected':''}>${l} 주</option>`).join('')}</select></div>
-<label for="mfD">요일·시간</label><div class="two"><select id="mfD">${[1,2,3,4,5,6,0].map(i=>`<option value="${i}"${+v.dow===i?' selected':''}>${DOW[i]}요일</option>`).join('')}</select><input id="mfH" type="time" value="${esc(v.time||'')}" aria-label="시간"></div>
+<label for="mfD">요일·시간</label><div class="two"><select id="mfD">${[1,2,3,4,5,6,0].map(i=>`<option value="${i}"${v.dow!==''&&v.dow!=null&&+v.dow===i?' selected':''}>${DOW[i]}요일</option>`).join('')}<option value=""${v.dow===''||v.dow==null||+v.dow>6?' selected':''}>요일 미정</option></select><input id="mfH" type="time" value="${esc(v.time||'')}" aria-label="시간"${v.time?'':' disabled'}><label class="tbd"><input type="checkbox" id="mfHu"${v.time?'':' checked'}>시간 미정</label></div>
 <label for="mfS" id="mfSl"${v.freq==='b'?'':' hidden'}>시작일</label><input id="mfS" type="date" value="${esc(v.start||'')}"${v.freq==='b'?'':' hidden'} aria-label="격주 기준 시작일">
 <label for="mfW">주관·참석</label><input id="mfW" maxlength="60" value="${esc(v.who||'')}" placeholder="예: 팀장, 전원">
 <div class="acts">${mt?'<button type="button" class="dl" id="mfDel">삭제</button>':''}<button type="button" id="mfX">취소</button><button type="submit" class="sv">저장</button></div></form>`;
   const sync=()=>{const f=$('#mfF').value;$('#mfT').hidden=f!=='m';$('#mfS').hidden=$('#mfSl').hidden=f!=='b'};$('#mfF').addEventListener('change',sync);
+  $('#mfHu').addEventListener('change',()=>{$('#mfH').disabled=$('#mfHu').checked;if(!$('#mfHu').checked){if(!$('#mfH').value)$('#mfH').value='10:00';$('#mfH').focus()}});
   $('#mfN').focus();
   $('#mfX').onclick=()=>{meetEdit=null;renderMeet()};
   if(mt)$('#mfDel').onclick=()=>{const old=meets.find(x=>x.id===mt.id);if(!old)return;meets=meets.filter(x=>x.id!==mt.id);meetEdit=null;write('m'+mt.id,()=>db.collection('meetings').doc(mt.id).delete());renderMeet();renderCal();const{id,...data}=old;toast(`"${old.name}" 회의를 삭제했어요`,()=>{meets.push(old);renderMeet();renderCal();write('m'+id,()=>db.collection('meetings').doc(id).set(data))})};
-  $('#meetFm').onsubmit=e=>{e.preventDefault();const data={name:$('#mfN').value.trim().slice(0,40),freq:$('#mfF').value,nth:+$('#mfT').value,dow:+$('#mfD').value,time:$('#mfH').value,who:$('#mfW').value.trim().slice(0,60),start:$('#mfS').value||ymd(today()),updated:Date.now()};if(!data.name){$('#mfN').focus();return}
+  $('#meetFm').onsubmit=e=>{e.preventDefault();const data={name:$('#mfN').value.trim().slice(0,40),freq:$('#mfF').value,nth:+$('#mfT').value,dow:$('#mfD').value===''?'':+$('#mfD').value,time:$('#mfHu').checked?'':$('#mfH').value,who:$('#mfW').value.trim().slice(0,60),start:$('#mfS').value||ymd(today()),updated:Date.now()};if(!data.name){$('#mfN').focus();return}
     const ref=mt?db.collection('meetings').doc(mt.id):db.collection('meetings').doc();if(!mt)data.created=Date.now();else data.created=mt.created||Date.now();
     const i=meets.findIndex(x=>x.id===ref.id);if(i>=0)meets[i]={id:ref.id,...data};else meets.push({id:ref.id,...data});
     write('m'+ref.id,()=>ref.set(data));meetEdit=null;renderMeet();renderCal()};
