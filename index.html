@@ -484,7 +484,7 @@ function renderCal(){const el=$('#cal');if(!el)return;
   byDay.forEach(a=>a.sort((x,z)=>(done.has(x.list)-done.has(z.list))||ok(x)-ok(z)));
   const cls=c=>done.has(c.list)?'fin':(pd(c.due)<t?'late':'');
   const start=new Date(y,m,1-new Date(y,m,1).getDay());
-  let cells='';for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=ymd(d),ev=byDay.get(k)||[],mts=meets.filter(mt=>meetOn(mt,d)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  let cells='';for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=ymd(d),ev=byDay.get(k)||[],mts=[];
     if(i===35&&d.getMonth()!==m)break;
     cells+=`<div class="cday${d.getMonth()!==m?' out':''}${d.getDay()===0?' sun':''}${d.getDay()===6?' sat':''}${k===tk?' tod':''}" data-d="${k}" role="gridcell" aria-label="${d.getMonth()+1}월 ${d.getDate()}일, 업무 ${ev.length}건"><span class="cnum">${d.getDate()}</span>${mts.map(mt=>`<button type="button" class="cev mt" data-mt="${esc(mt.id)}" title="${esc(mt.name)}${mt.time?' '+mt.time:''}${mt.who?' · '+esc(mt.who):''}">${esc(mt.name)}</button>`).join('')}${ev.map(c=>`<button type="button" class="cev ${cls(c)}" data-id="${esc(c.id)}" title="${esc(c.title||'구분 없음')}${c.who?' · '+esc(c.who):''}">${esc(c.title||'구분 없음')}</button>`).join('')}</div>`}
   el.innerHTML=`<div class="chead"><h3>${y}년 ${m+1}월</h3><button type="button" data-cm="-1" aria-label="이전 달">‹</button><button type="button" data-cm="1" aria-label="다음 달">›</button></div>
