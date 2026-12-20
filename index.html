@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KAM 2 사업기획팀</title>
+<title>KAM 2 사업기획팀 주요 과제</title>
 <meta name="claude:search" content="팀이 함께 쓰는 업무 관리 보드로, 직접 만든 항목별 표 형태로 업무를 관리합니다. 리스트 보기는 구분(업무명), 담당자, 기한일, 상태, 주요내용을 표에서 바로 고칩니다. 상태(할 일, 진행 중, 완료 등)는 색상과 함께 직접 정하고, 업무마다 라벨, 체크리스트도 기록합니다. 흰 바탕의 깔끔한 표 화면으로, 여러 사람이 동시에 수정하면 실시간으로 반영됩니다. 업무 추진 현황표, 태스크 트래커, 할 일 관리 도구라고도 부릅니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -274,7 +274,7 @@ body.rowdrag,body.rowdrag *{cursor:grabbing!important;user-select:none}
 </head>
 <body>
 <header class="top">
-  <h1 id="bTitle">KAM 2 사업기획팀</h1>
+  <h1 id="bTitle">KAM 2 사업기획팀 주요 과제</h1>
   <span id="status"><i></i><span id="stxt">연결 중…</span></span>
   <button class="ghostbtn" id="setBtn" type="button" hidden>보드 설정</button>
 </header>
@@ -413,7 +413,7 @@ function render(){migrateOrder();
   const a=document.activeElement;
   if(drag||rd||(a&&(board.contains(a)||lv.contains(a))&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pending=true;return}
   pending=false;
-  document.title=$('#bTitle').textContent=meta.title||'KAM 2 사업기획팀';
+  document.title=$('#bTitle').textContent=meta.title||'KAM 2 사업기획팀 주요 과제';
   stats();fillFilters();
   if(!db)return;
   board.hidden=view!=='kanban';lv.hidden=view!=='list';document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
@@ -838,11 +838,11 @@ function confirmBox(t,x,yes){const d=$('#confirmDlg');$('#cfTitle').textContent=
 
 /* ---------- board settings ---------- */
 const sdlg=$('#setDlg');
-$('#setBtn').addEventListener('click',()=>{$('#sTitle').value=meta.title||'KAM 2 사업기획팀';$('#sLbls').innerHTML=lblNames().map((n,i)=>`<label><span style="display:flex;align-items:center;gap:6px"><i style="width:14px;height:14px;border-radius:4px;background:${COLORS[i]};display:inline-block"></i>라벨 ${i+1}</span><input type="text" id="sL${i}" value="${esc(n)}"></label>`).join('');drawStat();sdlg.querySelectorAll('input,button[type=submit]').forEach(e=>e.disabled=ro);sdlg.showModal()});
+$('#setBtn').addEventListener('click',()=>{$('#sTitle').value=meta.title||'KAM 2 사업기획팀 주요 과제';$('#sLbls').innerHTML=lblNames().map((n,i)=>`<label><span style="display:flex;align-items:center;gap:6px"><i style="width:14px;height:14px;border-radius:4px;background:${COLORS[i]};display:inline-block"></i>라벨 ${i+1}</span><input type="text" id="sL${i}" value="${esc(n)}"></label>`).join('');drawStat();sdlg.querySelectorAll('input,button[type=submit]').forEach(e=>e.disabled=ro);sdlg.showModal()});
 function drawStat(){$('#sStat').innerHTML=[...lists].sort(byPos).map(l=>`<button type="button" class="ghostbtn" data-l="${esc(l.id)}" style="width:auto;background:${lcol(l.color)||'#eef0f6'}">${esc(l.name)} ✎</button>`).join('')+(ro?'':'<button type="button" class="ghostbtn" id="sStatAdd" style="width:auto">+ 상태 추가</button>')}
 $('#sStat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ro)return;sdlg.close();if(b.id==='sStatAdd')addList();else openList(b.dataset.l)});
 $('#sCancel').addEventListener('click',()=>sdlg.close());
-$('#setForm').addEventListener('submit',e=>{e.preventDefault();const m={title:$('#sTitle').value.trim()||'KAM 2 사업기획팀',labels:DEF_LBL.map((d,i)=>$('#sL'+i).value.trim()||d)};meta={...meta,...m};write('meta',()=>db.set(meta,{merge:true}));sdlg.close();render()});
+$('#setForm').addEventListener('submit',e=>{e.preventDefault();const m={title:$('#sTitle').value.trim()||'KAM 2 사업기획팀 주요 과제',labels:DEF_LBL.map((d,i)=>$('#sL'+i).value.trim()||d)};meta={...meta,...m};write('meta',()=>db.set(meta,{merge:true}));sdlg.close();render()});
 
 /* ---------- toast ---------- */
 let tt;function toast(t,undo){const el=$('#toast');$('#tTxt').textContent=t;$('#tUndo').style.display=undo?'':'none';$('#tUndo').onclick=()=>{el.classList.remove('on');undo&&undo()};el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),6000)}
