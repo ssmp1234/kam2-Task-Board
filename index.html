@@ -495,7 +495,7 @@ function fillFilters(){
 let calM=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})(),calSel=null;
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const DOW=['일','월','화','수','목','금','토'];
-const AWS0=Date.UTC(2026,11,11);function awsTag(d){if(d.getDay()!==5)return '';const n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-AWS0)/864e5),r=((n%14)+14)%14;return r===0?'<span class="aws">AWS A</span>':r===7?'<span class="aws">AWS B</span>':''}
+const AWS0=Date.UTC(2026,11,11);function awsTag(d){if(d.getDay()!==5)return '';const n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-AWS0)/864e5),r=((n%14)+14)%14;return r===0?'<span class="aws">AWS (A)</span>':r===7?'<span class="aws">AWS (B)</span>':''}
 function renderCal(){const el=$('#cal');if(!el)return;
   const fp=$('#fPart').value,done=doneSet(),t=today(),tk=ymd(t),y=calM.getFullYear(),m=calM.getMonth();
   const mine=cards.filter(c=>pk(c)===fp&&(c.title||c.who||c.desc||c.due));
