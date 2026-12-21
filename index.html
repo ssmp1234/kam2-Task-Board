@@ -473,6 +473,8 @@ function renderList(ls){
   lv.querySelectorAll('.lt textarea').forEach(autoT);
 }
 function autoT(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+const reAutoT=()=>lv.querySelectorAll('.lt textarea').forEach(autoT);let reT=0;const reAutoSoon=()=>{cancelAnimationFrame(reT);reT=requestAnimationFrame(reAutoT)};
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(reAutoSoon);if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',reAutoSoon);addEventListener('load',reAutoSoon);if(window.ResizeObserver){let lw=0;new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==lw){lw=w;reAutoSoon()}}).observe(lv)}else addEventListener('resize',reAutoSoon);
 function stats(){
   const t=today(),wk=new Date(t);wk.setDate(t.getDate()+7);
   const doneIds=doneSet();
