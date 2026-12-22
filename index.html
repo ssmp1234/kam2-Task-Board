@@ -12,7 +12,7 @@
 :root{color-scheme:light;--navy:#ffffff;--col:#eef0f6;--colh:#e2e6f2;--card:#ffffff;--cink:#141a33;--mute:#5b6386;--line:#d5d9e8;--ink:#141a33;--soft:#5b6386;--bd:#d5d9e8;--acc:#4fc1c6;--hot:#e8452c;--warn:#f7a33c;--blue:#3b4fd8;--f:'LG Smart','Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;--fd:var(--f)}
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html,body{min-height:100%}html{overflow-y:scroll}
+html,body{min-height:100%}body>header.top,body>.memo,body>.shead,body>.work{width:100%;max-width:calc(1600px + 2 * max(16px,3vw));margin-left:auto;margin-right:auto;box-sizing:border-box}html{overflow-y:scroll}
 body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.5 var(--f);display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
