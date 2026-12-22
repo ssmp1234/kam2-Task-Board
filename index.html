@@ -125,6 +125,7 @@ h1{margin:0;font:800 clamp(24px,3.4vw,36px)/1.05 var(--fd);letter-spacing:-.01em
 .mtext ul,.mtext ol{margin:0;padding-left:1.6em;white-space:normal}
 .mtext[contenteditable=false]{background:#fafafa;border-radius:0 0 10px 10px}
 .mtool[hidden]{display:none}
+.mbox:has(>.mtool){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start}.mbox:has(>.mtool)>.mtitle{grid-column:1;grid-row:1;border-radius:10px 0 0 0}.mbox:has(>.mtool)>.mtool{grid-column:2;grid-row:1;justify-content:flex-end;align-content:center;background:#eceef2;border-radius:0 10px 0 0}.mbox:has(>.mtool)>.mtext{grid-column:1/-1;grid-row:2}.mbox:has(>.mtool):has(>.mtool[hidden])>.mtitle{grid-column:1/-1;border-radius:10px 10px 0 0}
 .mst{position:absolute;right:12px;bottom:8px;font-size:13px;color:var(--soft);pointer-events:none}
 .tools{align-items:center}
 .stats b{color:var(--ink);font:800 18px var(--fd)}.stats .od b{color:var(--hot)}
